@@ -165,9 +165,9 @@ export default function App() {
             <p className="font-mono text-sm text-accent">{profile.role} · Lahore</p>
             <h1 className="hero-name font-display text-[25vw] font-extrabold leading-[0.85] tracking-tighter md:text-[13rem]">
               {[...profile.name].map((c, i) => (
-                <motion.span key={i} className="inline-block" initial={false} animate={loading ? { y: 80, opacity: 0 } : { y: 0, opacity: 1 }}
+                <motion.span key={i} className="inline-block transition-colors duration-300 hover:text-accent" initial={false} animate={loading ? { y: 80, opacity: 0 } : { y: 0, opacity: 1 }}
                   transition={{ delay: 0.25 + i * 0.07, type: 'spring', stiffness: 140, damping: 14 }}
-                  whileHover={{ y: -14, color: 'var(--accent)' }}>{c}</motion.span>
+                  whileHover={{ y: -14 }}>{c}</motion.span>
               ))}
             </h1>
             <p className="mt-6 max-w-md text-lg md:text-xl">I build full-stack and AI products, and I care how they feel to use.</p>
