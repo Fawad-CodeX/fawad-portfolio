@@ -8,6 +8,7 @@ import { Button, Badge, Card, cn } from './components/ui'
 import Scene from './components/Scene'
 import Orbit from './components/Orbit'
 import Games from './components/Games'
+import ThemePicker from './components/ThemePicker'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -149,10 +150,11 @@ export default function App() {
         <nav className="sticky-nav sticky z-20 border-b border-line bg-bg">
           <div className={cn(wrap, 'flex h-14 items-center justify-between')}>
             <button onClick={() => go('top')} className="font-display text-xl font-extrabold">{profile.name}<span className="text-pop">.</span></button>
-            <div className="flex gap-4 md:gap-8">
+            <div className="flex items-center gap-3 md:gap-8">
               {['work', 'play', 'skills', 'contact'].map((s) => (
                 <button key={s} onClick={() => go(s)} className="link text-sm font-medium capitalize">{s}</button>
               ))}
+              <ThemePicker />
             </div>
           </div>
         </nav>

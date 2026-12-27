@@ -10,10 +10,14 @@ await mkdir('public/shots', { recursive: true })
 for (const [id, url] of Object.entries(shots)) {
   const file = `public/shots/${id}.png`
   try { await access(file); continue } catch {}
-  try {
-    const r = await fetch(url)
-    if (!r.ok) throw new Error(r.status)
-    await writeFile(file, Buffer.from(await r.arrayBuffer()))
-    console.log('saved', id)
-  } catch (e) { console.log('skipped', id, e.message) }
+  // The screenshot links expire, so fall back to the copy on the live site.
+  for (const source of [url, `https://fawad-portfolio-bice.vercel.app/shots/${id}.png`]) {
+    try {
+      const r = await fetch(source)
+      if (!r.ok || !r.headers.get('content-type')?.startsWith('image/')) throw new Error(r.status)
+      await writeFile(file, Buffer.from(await r.arrayBuffer()))
+      console.log('saved', id)
+      break
+    } catch (e) { console.log('failed', id, e.message) }
+  }
 }
