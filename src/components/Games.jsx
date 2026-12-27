@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'motion/react'
 import { Button, Card } from './ui'
+import Leaderboard from './Leaderboard'
 
 const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
 const winner = (b) => lines.find(([x, y, z]) => b[x] && b[x] === b[y] && b[x] === b[z])
@@ -44,13 +45,14 @@ function TicTacToe() {
   )
 }
 
-function BugSquash() {
+function BugSquash({ onRound }) {
   const [time, setTime] = useState(0)
   const [score, setScore] = useState(0)
   const [best, setBest] = useState(0)
   const [bug, setBug] = useState(-1)
   const playing = time > 0
   const jump = () => setBug((o) => (o + 1 + Math.floor(Math.random() * 11)) % 12)
+  useEffect(() => { if (!playing && score) onRound(score) }, [playing])
   useEffect(() => {
     if (!playing) return
     const t = setInterval(() => setTime((s) => s - 1), 1000)
@@ -74,7 +76,7 @@ function BugSquash() {
           </button>
         ))}
       </div>
-      <Button size="sm" className="mt-4" disabled={playing} onClick={() => { setScore(0); setTime(20); jump() }}>
+      <Button size="sm" className="mt-4" disabled={playing} onClick={() => { setScore(0); setTime(20); jump(); onRound() }}>
         {playing ? 'Squash them!' : 'Start 20s round'}
       </Button>
     </Card>
@@ -82,13 +84,17 @@ function BugSquash() {
 }
 
 export default function Games() {
+  const [result, setResult] = useState({ score: 0, round: 0 })
+  // Called with nothing when a round starts, and with the score when it ends.
+  const onRound = (score) => setResult((r) => (score ? { ...r, score } : { score: 0, round: r.round + 1 }))
   return (
     <section id="play" className="mx-auto w-full max-w-6xl px-5 py-20 md:px-10">
       <h2 className="font-display text-4xl font-extrabold tracking-tight md:text-6xl" data-aos="fade-up">Take a break</h2>
       <div className="mt-8 grid gap-5 md:grid-cols-2">
         <TicTacToe />
-        <BugSquash />
+        <BugSquash onRound={onRound} />
       </div>
+      <Leaderboard {...result} />
     </section>
   )
 }

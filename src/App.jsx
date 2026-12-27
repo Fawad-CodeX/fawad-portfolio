@@ -9,6 +9,8 @@ import Scene from './components/Scene'
 import Orbit from './components/Orbit'
 import Games from './components/Games'
 import ThemePicker from './components/ThemePicker'
+import ContactForm from './components/ContactForm'
+import { call } from './api'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -54,8 +56,8 @@ function Art({ i }) {
 // Real screenshot when there is one; the line drawing if it cannot load.
 function Visual({ p, i }) {
   const [bad, setBad] = useState(false)
-  if (!p.shot || bad) return <Art i={i % 6} />
-  return <img src={`shots/${p.id}.png`} alt={`${p.title} screenshot`} loading="lazy" onError={() => setBad(true)}
+  if ((!p.shot && !p.image) || bad) return <Art i={i % 6} />
+  return <img src={p.image || `shots/${p.id}.png`} alt={`${p.title} screenshot`} loading="lazy" onError={() => setBad(true)}
     onLoad={() => ScrollTrigger.refresh()}
     className={cn('w-full rounded-lg border border-line object-cover object-top', p.id === 'fawry' ? 'aspect-[3/1]' : 'aspect-video')} />
 }
@@ -117,6 +119,10 @@ export default function App() {
   const [copied, setCopied] = useState('Copy email')
   const root = useRef(null)
   const { scrollYProgress } = useScroll()
+  const [added, setAdded] = useState([]) // projects added on the admin page
+  const all = [...projects, ...added]
+  useEffect(() => { call('projects').then((d) => setAdded(d.projects)).catch(() => {}) }, [])
+  useEffect(() => { ScrollTrigger.refresh() }, [added])
   const list = tab === 'All' ? Object.values(skills).flat() : skills[tab]
 
   useEffect(() => {
@@ -195,7 +201,7 @@ export default function App() {
           </div>
           <div className={cn(wrap, 'mt-10')}>
             <div className="track grid gap-5 md:grid-cols-2">
-              {projects.map((p, i) => (
+              {all.map((p, i) => (
                 <motion.button key={p.id} onClick={() => setOpen(i)} className="slide group min-w-0 text-left"
                   whileHover={{ y: -8 }} whileTap={{ scale: 0.98 }}>
                   <Card className="flex h-full flex-col p-6 transition-colors group-hover:border-accent">
@@ -255,11 +261,12 @@ export default function App() {
               <Magnetic><Button onClick={copy} aria-live="polite">{copied}</Button></Magnetic>
               <Button variant="ghost" onClick={() => go('top')}>Back to top ↑</Button>
             </div>
+            <ContactForm />
             <p className="mt-14 text-sm text-muted">{profile.name} · {profile.school}</p>
           </div>
         </footer>
 
-        <AnimatePresence>{open !== null && <Project p={projects[open]} i={open} close={() => setOpen(null)} />}</AnimatePresence>
+        <AnimatePresence>{open !== null && <Project p={all[open]} i={open} close={() => setOpen(null)} />}</AnimatePresence>
       </div>
     </MotionConfig>
   )
